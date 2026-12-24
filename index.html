@@ -8,6 +8,15 @@
   <meta property="og:title" content="The Automotivist">
   <meta property="og:description" content="I love cars. I refuse to let them keep me broke.">
   <meta property="og:url" content="https://automotivist.com">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://automotivist.com/logo.jpg">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:site" content="@_automotivist">
+  <link rel="canonical" href="https://automotivist.com/">
+  <link rel="icon" href="/logo.jpg">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-REHN9THSWN"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-REHN9THSWN');</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"The Automotivist","url":"https://automotivist.com/","publisher":{"@type":"Organization","name":"The Automotivist","logo":"https://automotivist.com/logo.jpg","sameAs":["https://x.com/_automotivist"]}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
@@ -182,7 +191,7 @@
     .form-note {
       margin-top: 14px;
       font-size: 12px;
-      color: rgba(245,242,235,0.3);
+      color: rgba(245,242,235,0.6);
       letter-spacing: 0.02em;
       animation: fadeUp 1s ease both 0.6s;
     }
@@ -491,6 +500,7 @@
       .subscribe-form { flex-direction: column; border-radius: 6px; }
       .subscribe-form button { border-radius: 0 0 5px 5px; }
     }
+      .pillar h3 a { color: var(--gold); text-decoration: underline; text-underline-offset: 4px; }
   </style>
 </head>
 <body>
@@ -512,11 +522,11 @@
 
     <p class="hero-sub">Every Friday I break down the car math the industry hopes you never see - before the test drive, before the finance office, before the payment feels normal.</p>
 
-    <form class="subscribe-form" onsubmit="return handleSubscribe(event)">
+    <form class="subscribe-form" onsubmit="handleSubscribe(event)">
       <input type="email" name="email" placeholder="Your email address" required autocomplete="email">
       <button type="submit">Get the math</button>
     </form>
-    <p class="form-note">Free. Every Friday. Unsubscribe anytime.</p>
+    <p class="form-note" aria-live="polite">Free. Every Friday. Unsubscribe anytime.</p>
 
     <a class="tools-btn" href="https://tools.automotivist.com" target="_blank" rel="noopener">
       <svg style="width:15px;height:15px;fill:currentColor;flex-shrink:0;" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14H7v-2h5v2zm5-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
@@ -575,6 +585,26 @@
   </div>
 </section>
 
+<!-- START HERE -->
+<section class="what">
+  <span class="section-label">Start here</span>
+  <h2>Run the math before you sign.</h2>
+  <div class="pillars">
+    <div class="pillar">
+      <h3><a href="https://tools.automotivist.com/calculator">Ownership calculator</a></h3>
+      <p>Your payment, insurance, fuel and maintenance as one monthly number.</p>
+    </div>
+    <div class="pillar">
+      <h3><a href="https://tools.automotivist.com/guides/car-payment-guide">The 15% payment rule</a></h3>
+      <p>The payment ceiling by salary, and where the rule breaks down.</p>
+    </div>
+    <div class="pillar">
+      <h3><a href="https://tools.automotivist.com/guides/true-cost-of-ownership">True cost of ownership</a></h3>
+      <p>Everything the window sticker leaves out.</p>
+    </div>
+  </div>
+</section>
+
 <!-- FOUNDER -->
 <section class="founder">
   <div class="founder-inner">
@@ -594,7 +624,7 @@
   <div class="final-cta-inner">
     <h2>The dealership has a system.<br>Now you do too.</h2>
     <p>Free. Every Friday. One unsubscribe if it's not for you.</p>
-    <form class="subscribe-form" style="margin: 0 auto 14px;" onsubmit="return handleSubscribe(event)">
+    <form class="subscribe-form" style="margin: 0 auto 14px;" onsubmit="handleSubscribe(event)">
       <input type="email" name="email" placeholder="Your email address" required autocomplete="email">
       <button type="submit">Get the math</button>
     </form>
@@ -622,12 +652,28 @@
     starsEl.appendChild(s);
   }
 
-  // Subscribe - redirect to Beehiiv
-  function handleSubscribe(e) {
+  // Subscribe: one step when the API is configured, otherwise finish on Beehiiv
+  async function handleSubscribe(e) {
     e.preventDefault();
-    const email = e.target.querySelector('input[type="email"]').value;
-    window.location.href = 'https://automotivist.beehiiv.com/subscribe?email=' + encodeURIComponent(email) + '&utm_source=homepage&utm_medium=web&utm_campaign=organic';
-    return false;
+    const form = e.target;
+    const email = form.querySelector('input[type="email"]').value;
+    const button = form.querySelector('button');
+    button.disabled = true;
+    try {
+      const r = await fetch('https://tools.automotivist.com/api/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, source: 'homepage' })
+      });
+      if (r.ok) {
+        gtag('event', 'sign_up', { method: 'homepage' });
+        form.nextElementSibling.textContent = "You're in. Check your inbox.";
+        form.reset();
+        button.disabled = false;
+        return;
+      }
+    } catch (err) {}
+    window.location.href = 'https://automotivist.beehiiv.com/subscribe?utm_source=homepage&utm_medium=web';
   }
 
   // Scroll reveal

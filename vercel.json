@@ -1,17 +1,15 @@
 {
-  "version": 2,
-  "routes": [
-    {
-      "src": "/logo.jpg",
-      "dest": "/logo.jpg"
-    },
-    {
-      "src": "/(.*)\\.(?:jpg|jpeg|png|gif|ico|svg|css|js|woff|woff2)",
-      "dest": "/$1.$2"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/index.html"
-    }
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "www.automotivist.com" }], "destination": "https://automotivist.com/:path*", "permanent": true },
+    { "source": "/home", "destination": "/", "permanent": true },
+    { "source": "/subscribe", "destination": "https://automotivist.beehiiv.com/subscribe", "permanent": false },
+    { "source": "/archive", "destination": "https://automotivist.beehiiv.com/archive", "permanent": false },
+    { "source": "/p/:slug*", "destination": "https://automotivist.beehiiv.com/p/:slug*", "permanent": false },
+    { "source": "/posts/:slug*", "destination": "https://automotivist.beehiiv.com/posts/:slug*", "permanent": false },
+    { "source": "/calculator", "destination": "https://tools.automotivist.com/calculator", "permanent": false },
+    { "source": "/afford/:slug*", "destination": "https://tools.automotivist.com/afford/:slug*", "permanent": true },
+    { "source": "/guides/:slug*", "destination": "https://tools.automotivist.com/guides/:slug*", "permanent": true },
+    { "source": "/stories/:slug*", "destination": "https://tools.automotivist.com/stories/:slug*", "permanent": true }
   ]
 }
