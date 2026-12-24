@@ -1,6 +1,7 @@
 {
   "cleanUrls": true,
   "redirects": [
+    { "source": "/", "has": [{ "type": "host", "value": "www.automotivist.com" }], "destination": "https://automotivist.com/", "permanent": true },
     { "source": "/:path*", "has": [{ "type": "host", "value": "www.automotivist.com" }], "destination": "https://automotivist.com/:path*", "permanent": true },
     { "source": "/home", "destination": "/", "permanent": true },
     { "source": "/subscribe", "destination": "https://automotivist.beehiiv.com/subscribe", "permanent": false },
